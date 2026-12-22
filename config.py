@@ -1,0 +1,6 @@
+WIDTH = 480
+HEIGHT = 320
+FPS = 30
+
+EMULATOR = True
+SCALE = 2
