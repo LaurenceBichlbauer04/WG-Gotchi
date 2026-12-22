@@ -8,7 +8,7 @@ EMULATOR = True
 SCALE = 2
 
 # Gotchi
-SPRITE_SCALE = 2
+SPRITE_SCALE = 3
 PET_POSITION = (240, 155)
 
 # Dateipfade

@@ -16,14 +16,22 @@ class Display:
                 (WIDTH, HEIGHT), pygame.FULLSCREEN
             )
 
-        pygame.display.set_caption("WG-Gochi")
+        pygame.display.set_caption("Gorlock the Destroyer")
 
     def update(self):
-        scaled = pygame.transform.scale(
-            self.surface, self.window.get_size()
-        )
 
-        self.window.blit(scaled, (0, 0))
+        if self.surface.get_size() != self.window.get_size():
+
+            scaled = pygame.transform.scale(
+                self.surface, self.window.get_size()
+            )
+
+            self.window.blit(scaled, (0, 0))
+
+        else:
+
+            self.window.blit(self.surface, (0, 0))
+
         pygame.display.flip()
 
     def touch_position(self, pos):
