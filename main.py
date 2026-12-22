@@ -1,4 +1,3 @@
-
 import pygame
 from config import FPS
 from frontend.display import Display
