@@ -52,11 +52,14 @@ def load_spritesheet(name):
 
 class Animation:
 
-    def __init__(self, frames, durations, loop=True):
+    def __init__(self, frames, durations, loop=True, priority = 0, nextAnimation = None):
         self.frames = frames
         self.durations = durations
         self.loop = loop
         self.frame_changed = False
+
+        self.priority = priority
+        self.nextAnimation = nextAnimation
 
         self.frame_index = 0
         self.elapsed_time = 0
@@ -103,15 +106,18 @@ class AnimationManager:
         self.default_animation = default_animation
         self.default_blink_animation = default_blink_animation
 
-    def add_animation(self, name, loop = True):
+    def add_animation(self, name, loop = True, priority = 0, nextAnimation = None):
         frames, durations = load_spritesheet(name)
-        self.animations[name] = Animation(frames, durations, loop)
+        self.animations[name] = Animation(frames, durations, loop, priority, nextAnimation)
 
-    def play(self, name):
+    def play(self, name, force = False):
         if name not in self.animations:
             return
         if self.current_animation == name:
             return
+        if self.current_animation is not None and not force:
+            if self.animations[name].priority <= self.animations[self.current_animation].priority:
+                return
         
         self.current_animation = name
         self.animations[name].reset()
@@ -125,7 +131,16 @@ class AnimationManager:
         animation.update(dt)
 
         if animation.finished:
-            self.play(self.default_animation)
+
+            if animation.nextAnimation is not None:
+                self.play(animation.nextAnimation, True)
+                
+            else: 
+                self.play(self.default_animation, True)
+            
+
+        
+
 
     def get_frame(self):
         if self.current_animation is None:

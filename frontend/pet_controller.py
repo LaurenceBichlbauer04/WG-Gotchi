@@ -10,9 +10,13 @@ class PetController:
         self.health = 100
         self.health_state = "healthy"
 
+        self.inactivity_timer = 0
+        self.sleep_interval = 15000
+
     def update(self, dt):
         self.update_health_state()
         self.update_blink(dt)
+        self.update_sleep(dt)
         
 
     def update_blink(self, dt):
@@ -30,13 +34,7 @@ class PetController:
             self.animation_manager.play(self.animation_manager.default_blink_animation)
             self.reset_blink_timer()
 
-        print(
-        self.blink_timer,
-        self.blink_interval,
-        animation.frame_index,
-        animation.frame_changed,
-        self.animation_manager.default_blink_animation
-        )
+        
 
     def reset_blink_timer(self):
         self.blink_timer = 0
@@ -59,25 +57,90 @@ class PetController:
 
     def update_health_state(self):
         health = self.get_health_state()
+        old_health = self.health_state
 
-        if health == self.health_state:
+        if health == old_health:
             return
-
+        
         self.health_state = health
 
         if health == "dead":
             self.animation_manager.default_animation = "dead"
             self.animation_manager.default_blink_animation = None
-            self.animation_manager.play("dead")
-
+            self.animation_manager.play("dead", True)
             return
+
 
         self.animation_manager.default_animation = ("idle_"+health)
         self.animation_manager.default_blink_animation = ("blink_"+health)
-        self.animation_manager.play("idle_"+health)
+
+        if (self.animation_manager.current_animation == ("idle_"+old_health) 
+            or self.animation_manager.current_animation == "dead"):
+
+            self.animation_manager.play("idle_"+health , True)
+
         self.reset_blink_timer()
 
+    def update_sleep(self, dt):
+        if self.get_health_state() == "dead":
+            return
         
+        if self.animation_manager.current_animation in ("fall_asleep", "sleeping", "wake_up"):
+            return
+
+        self.inactivity_timer += dt
+
+        if self.inactivity_timer >= self.sleep_interval:
+            self.sleep()
+            self.reset_inactivity_timer()
+
+    def sleep(self):
+        if self.get_health_state() == "dead":
+            return
+
+        if self.animation_manager.current_animation in ("fall_asleep", "sleeping", "wake_up"):
+            return
         
+        self.animation_manager.play("fall_asleep")
+
+
+    def wake_up(self):
+        if self.animation_manager.current_animation in ("fall_asleep", "sleeping"):
+            self.animation_manager.play("wake_up")
+
+    def reset_inactivity_timer(self):
+        self.inactivity_timer = 0
+
+    def on_approach(self):
+        if self.get_health_state() == "dead":
+            return
+
+        self.wake_up()
+
+        self.reset_inactivity_timer()
+
+        if self.animation_manager.current_animation == "wake_up":
+            return
+        
+        self.animation_manager.play("approach")
+
+
+    def on_pet(self):
+        if self.get_health_state() == "dead":
+            return
+
+        self.reset_inactivity_timer()
+        self.wake_up()
+
+        if self.animation_manager.current_animation == "wake_up":
+                    return
+
+        self.animation_manager.play("petting")
+
+        
+
+
+            
+            
 
         
