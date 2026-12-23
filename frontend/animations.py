@@ -56,13 +56,16 @@ class Animation:
         self.frames = frames
         self.durations = durations
         self.loop = loop
+        self.frame_changed = False
 
         self.frame_index = 0
         self.elapsed_time = 0
         self.finished = False
 
     def update(self, dt):
-        if self.finished == True:
+        self.frame_changed = False
+
+        if self.finished:
             return
 
         self.elapsed_time += dt
@@ -70,9 +73,10 @@ class Animation:
         while self.elapsed_time >= self.durations[self.frame_index]:
             self.elapsed_time -= self.durations[self.frame_index]
             self.frame_index += 1
+            self.frame_changed = True
 
             if self.frame_index == len(self.frames):
-                if self.loop == True:
+                if self.loop:
                     self.frame_index = 0
                 else:
                     self.frame_index = len(self.frames) - 1
@@ -93,10 +97,11 @@ class Animation:
 
 class AnimationManager:
 
-    def __init__(self, default_animation="idle_healthy"):
+    def __init__(self, default_animation="idle_healthy", default_blink_animation = "blink_healthy"):
         self.animations = {}
         self.current_animation = None
         self.default_animation = default_animation
+        self.default_blink_animation = default_blink_animation
 
     def add_animation(self, name, loop = True):
         frames, durations = load_spritesheet(name)
