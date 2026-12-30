@@ -57,5 +57,10 @@ class TaskManager:
 
         random.choice(list_daily).active = True
 
+    def get_daily_task(self):
+        for i in self.get_tasks("daily"):
+            if i.active == True:
+                return i
+
         
         

@@ -8,6 +8,7 @@ from backend.game_logic import GameLogic
 from backend.tasks import TaskManager
 from backend.pet import Pet
 from backend.storage import save_game, load_game
+from frontend.screens.home import HomeScreen
 from config import FPS, PET_POSITION, DAILY_TASKS, WEEKLY_TASKS
 
 class Game:
@@ -16,6 +17,7 @@ class Game:
         self.running = True
         self.display = Display()
         self.screen = self.display.surface
+        self.home_screen = HomeScreen(self.screen)
         self.clock = pygame.time.Clock()
 
         self.animation_manager = AnimationManager()
@@ -209,13 +211,17 @@ class Game:
 
     def draw(self):
         # Draw background
-        self.screen.fill((220, 235, 200))
-        
+        self.home_screen.draw_background()
+        self.home_screen.draw_clock()
+        self.home_screen.draw_health(self.pet.health)
+        self.home_screen.draw_countdown(self.game_logic.get_day_time_left(), self.game_logic.get_week_time_left())
         # Draw pet
         image = self.animation_manager.get_frame()
         self.rect = image.get_rect(center=PET_POSITION)
-        
         self.screen.blit(image, self.rect)
+
+        # Draw Tasks
+        self.home_screen.draw_tasks(self.task_manager.get_daily_task(), self.task_manager.get_tasks("weekly"))
         
         # Update display
         self.display.update()

@@ -1,10 +1,11 @@
 {
     "health": 100,
+    "last_day": "2026-12-30",
     "tasks": [
         {
             "name": "Kochen",
             "done": false,
-            "active": true
+            "active": false
         },
         {
             "name": "Staubsaugen",
@@ -13,8 +14,8 @@
         },
         {
             "name": "Zimmer aufräumen",
-            "done": false,
-            "active": false
+            "done": true,
+            "active": true
         },
         {
             "name": "Müll wegbringen",
