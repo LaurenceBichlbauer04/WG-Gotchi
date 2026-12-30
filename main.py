@@ -1,3 +1,5 @@
+from datetime import date
+
 import pygame
 from frontend.display import Display
 from frontend.animations import AnimationManager
@@ -86,7 +88,11 @@ class Game:
                 "active": task.active
             })
 
-        save_game({"health": self.pet.health, "tasks": tasks})
+        save_game({
+            "health": self.pet.health,
+            "last_day": self.game_logic.last_day.isoformat(),
+            "tasks": tasks
+        })
 
     def load_file(self):
         data = load_game()
@@ -94,6 +100,9 @@ class Game:
             return
 
         self.pet.set_health(data["health"])
+
+        if "last_day" in data:
+            self.game_logic.last_day = date.fromisoformat(data["last_day"])
 
         for saved_task in data["tasks"]:
             for task in self.task_manager.tasks:
@@ -194,6 +203,9 @@ class Game:
     def update(self, dt):
         self.animation_manager.update(dt)
         self.pet_controller.update(dt)
+
+        if self.game_logic.check_date():
+            self.save_file()
 
     def draw(self):
         # Draw background
