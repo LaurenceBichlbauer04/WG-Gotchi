@@ -3,11 +3,11 @@ import random
 
 class PetController:
 
-    def __init__(self, animation_manager):
+    def __init__(self, animation_manager, pet):
         self.animation_manager = animation_manager
+        self.pet = pet
         self.blink_timer = 0
         self.blink_interval = random.randint(3000, 8000)
-        self.health = 100
         self.health_state = "healthy"
 
         self.inactivity_timer = 0
@@ -40,23 +40,8 @@ class PetController:
         self.blink_timer = 0
         self.blink_interval = random.randint(3000, 8000)
 
-    def get_health_state(self):
-        if self.health <= 0:
-            return "dead"
-        elif self.health <= 25:
-            return "very_sick"
-        elif self.health <= 50:
-            return "sick"
-        elif self.health <= 75:
-            return "slightly_sick"
-        else:
-            return "healthy"
-
-    def set_health(self, health):
-        self.health = max(0, min(100, health))
-
     def update_health_state(self):
-        health = self.get_health_state()
+        health = self.pet.get_health_state()
         old_health = self.health_state
 
         if health == old_health:
@@ -82,7 +67,10 @@ class PetController:
         self.reset_blink_timer()
 
     def update_sleep(self, dt):
-        if self.get_health_state() == "dead":
+        if self.animation_manager.current_animation != self.animation_manager.default_animation:
+            return
+
+        if self.pet.is_dead():
             return
         
         if self.animation_manager.current_animation in ("fall_asleep", "sleeping", "wake_up"):
@@ -95,7 +83,7 @@ class PetController:
             self.reset_inactivity_timer()
 
     def sleep(self):
-        if self.get_health_state() == "dead":
+        if self.pet.is_dead():
             return
 
         if self.animation_manager.current_animation in ("fall_asleep", "sleeping", "wake_up"):
@@ -106,13 +94,14 @@ class PetController:
 
     def wake_up(self):
         if self.animation_manager.current_animation in ("fall_asleep", "sleeping"):
+            self.reset_inactivity_timer()
             self.animation_manager.play("wake_up")
 
     def reset_inactivity_timer(self):
         self.inactivity_timer = 0
 
     def on_approach(self):
-        if self.get_health_state() == "dead":
+        if self.pet.is_dead():
             return
 
         self.wake_up()
@@ -126,7 +115,7 @@ class PetController:
 
 
     def on_pet(self):
-        if self.get_health_state() == "dead":
+        if self.pet.is_dead():
             return
 
         self.reset_inactivity_timer()

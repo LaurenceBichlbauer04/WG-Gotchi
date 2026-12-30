@@ -1,8 +1,8 @@
 import pygame
-
 from frontend.display import Display
 from frontend.animations import AnimationManager
 from frontend.pet_controller import PetController
+from backend.pet import Pet
 from config import FPS
 
 pygame.init()
@@ -12,7 +12,8 @@ screen = display.surface
 clock = pygame.time.Clock()
 
 manager = AnimationManager()
-pet = PetController(manager)
+pet = Pet()
+controller = PetController(manager, pet)
 
 # Idle animations
 manager.add_animation("idle_healthy", loop=True, priority=0)
@@ -82,7 +83,7 @@ while running:
                 manager.play("angry")
 
             elif event.key == pygame.K_5:
-                pet.sleep()
+                controller.sleep()
 
             elif event.key == pygame.K_6:
                 pet.set_health(100)
@@ -100,13 +101,13 @@ while running:
                 pet.set_health(0)
 
             elif event.key == pygame.K_s:
-                pet.sleep()
+                controller.sleep()
 
             elif event.key == pygame.K_w:
-                pet.wake_up()
+                controller.wake_up()
 
             elif event.key == pygame.K_a:
-                pet.on_approach()
+                controller.on_approach()
 
             elif event.key == pygame.K_ESCAPE:
                 running = False
@@ -118,11 +119,11 @@ while running:
                 pos = display.touch_position(event.pos)
 
                 if rect.collidepoint(pos):
-                    pet.on_pet()
+                    controller.on_pet()
 
     # Update animation and pet behavior
     manager.update(dt)
-    pet.update(dt)
+    controller.update(dt)
 
     # Draw background
     screen.fill((220, 235, 200))
