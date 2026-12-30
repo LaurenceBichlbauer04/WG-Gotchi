@@ -1,5 +1,7 @@
 import random
 
+from config import SLEEP_TIME
+
 
 class PetController:
 
@@ -11,7 +13,7 @@ class PetController:
         self.health_state = "healthy"
 
         self.inactivity_timer = 0
-        self.sleep_interval = 15000
+        self.sleep_interval = SLEEP_TIME
 
     def update(self, dt):
         self.update_health_state()

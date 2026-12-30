@@ -2,8 +2,11 @@ import pygame
 from frontend.display import Display
 from frontend.animations import AnimationManager
 from frontend.pet_controller import PetController
+from backend.game_logic import GameLogic
+from backend.tasks import TaskManager
 from backend.pet import Pet
-from config import FPS, PET_POSITION
+from backend.storage import save_game, load_game
+from config import FPS, PET_POSITION, DAILY_TASKS, WEEKLY_TASKS
 
 class Game:
     def __init__(self):
@@ -17,13 +20,19 @@ class Game:
         self.pet = Pet()
         self.pet_controller = PetController(self.animation_manager, self.pet)
 
+        self.task_manager = TaskManager()
+
+        self.game_logic = GameLogic(self.pet, self.task_manager)
+
+        self.load_tasks()
+        self.load_file()
         self.load_animations()
         self.animation_manager.play("idle_healthy")
 
         image = self.animation_manager.get_frame()
         self.rect = image.get_rect(center=PET_POSITION)
-        
 
+        self.print_status()
 
     def load_animations(self):
         # Idle animations
@@ -58,6 +67,47 @@ class Game:
 
         # Death
         self.animation_manager.add_animation("dead", loop=True, priority=10)
+
+    def load_tasks(self):
+        for name in DAILY_TASKS:
+            self.task_manager.add_task(name, "daily")
+
+        for name in WEEKLY_TASKS:
+            self.task_manager.add_task(name, "weekly")
+
+        self.task_manager.choose_daily_task()
+
+    def save_file(self):
+        tasks = []
+        for task in self.task_manager.tasks:
+            tasks.append({
+                "name": task.name,
+                "done": task.done,
+                "active": task.active
+            })
+
+        save_game({"health": self.pet.health, "tasks": tasks})
+
+    def load_file(self):
+        data = load_game()
+        if data is None:
+            return
+
+        self.pet.set_health(data["health"])
+
+        for saved_task in data["tasks"]:
+            for task in self.task_manager.tasks:
+                if task.name == saved_task["name"]:
+                    task.done = saved_task["done"]
+                    task.active = saved_task["active"]
+
+    def print_status(self):
+        daily = [task.name for task in self.task_manager.get_open_tasks("daily")]
+        weekly = [task.name for task in self.task_manager.get_open_tasks("weekly")]
+
+        print("Health:", self.pet.health)
+        print("Open daily tasks:", daily)
+        print("Open weekly tasks:", weekly)
 
     def handle_events(self):
         for event in pygame.event.get():
@@ -107,6 +157,28 @@ class Game:
                 elif event.key == pygame.K_a:
                     self.pet_controller.on_approach()
         
+                # Complete the first open daily task
+                elif event.key == pygame.K_t:
+                    open_tasks = self.task_manager.get_open_tasks("daily")
+                    if open_tasks:
+                        self.game_logic.complete_task(open_tasks[0])
+                        self.animation_manager.play("celebrate")
+                    self.save_file()
+                    self.print_status()
+        
+                # New day
+                elif event.key == pygame.K_n:
+                    self.game_logic.finish_period("daily")
+                    self.task_manager.choose_daily_task()
+                    self.save_file()
+                    self.print_status()
+        
+                # New week
+                elif event.key == pygame.K_m:
+                    self.game_logic.finish_period("weekly")
+                    self.save_file()
+                    self.print_status()
+        
                 elif event.key == pygame.K_ESCAPE:
                     self.running = False
         
@@ -129,7 +201,7 @@ class Game:
         
         # Draw pet
         image = self.animation_manager.get_frame()
-        self.rect = image.get_rect(center=(240, 155))
+        self.rect = image.get_rect(center=PET_POSITION)
         
         self.screen.blit(image, self.rect)
         
@@ -137,11 +209,16 @@ class Game:
         self.display.update()
 
     def run(self):
-        if not self.running:
-            pygame.quit()
+        while self.running:
+            dt = self.clock.tick(FPS)
+            self.handle_events()
+            self.update(dt)
+            self.draw()
 
-        dt = self.clock.tick(FPS)
-        self.handle_events()
-        self.update(dt)
-        self.draw()
+        self.save_file()
+        pygame.quit()
+
+if __name__ == "__main__":
+    game = Game()
+    game.run()
 

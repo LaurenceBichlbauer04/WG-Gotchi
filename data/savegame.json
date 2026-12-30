@@ -1,0 +1,50 @@
+{
+    "health": 100,
+    "tasks": [
+        {
+            "name": "Kochen",
+            "done": false,
+            "active": true
+        },
+        {
+            "name": "Staubsaugen",
+            "done": false,
+            "active": false
+        },
+        {
+            "name": "Zimmer aufräumen",
+            "done": false,
+            "active": false
+        },
+        {
+            "name": "Müll wegbringen",
+            "done": false,
+            "active": false
+        },
+        {
+            "name": "Bier trinken",
+            "done": false,
+            "active": false
+        },
+        {
+            "name": "Bad putzen",
+            "done": false,
+            "active": true
+        },
+        {
+            "name": "Boden putzen",
+            "done": false,
+            "active": true
+        },
+        {
+            "name": "Klo putzen",
+            "done": false,
+            "active": true
+        },
+        {
+            "name": "Küche putzen",
+            "done": false,
+            "active": true
+        }
+    ]
+}
