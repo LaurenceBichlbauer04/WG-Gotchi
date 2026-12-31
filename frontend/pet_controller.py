@@ -11,6 +11,7 @@ class PetController:
         self.blink_timer = 0
         self.blink_interval = random.randint(3000, 8000)
         self.health_state = "healthy"
+        self.dark = False
 
         self.inactivity_timer = 0
         self.sleep_interval = SLEEP_TIME
@@ -69,6 +70,8 @@ class PetController:
         self.reset_blink_timer()
 
     def update_sleep(self, dt):
+        if not self.dark:
+            return
         if self.animation_manager.current_animation != self.animation_manager.default_animation:
             return
 
@@ -127,6 +130,20 @@ class PetController:
                     return
 
         self.animation_manager.play("petting")
+
+    def set_dark(self, dark):
+        if dark == self.dark:
+            return
+        self.dark = dark
+        self.reset_inactivity_timer()
+        self.wake_up()
+
+    def on_task_done(self):
+        self.reset_inactivity_timer()
+        self.wake_up()
+        if self.animation_manager.current_animation == "wake_up":
+            return
+        self.animation_manager.play("celebrate")
 
         
 

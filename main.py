@@ -214,6 +214,7 @@ class Game:
 
     def update(self, dt):
         self.animation_manager.update(dt)
+        self.pet_controller.set_dark(self.home_screen.is_night())
         self.pet_controller.update(dt)
 
         if self.game_logic.check_date():
@@ -248,7 +249,7 @@ class Game:
         if not self.game_logic.complete_task(task):
             return
         
-        self.animation_manager.play("celebrate")
+        self.pet_controller.on_task_done()
         self.save_file()
         self.print_status()
 

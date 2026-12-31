@@ -184,7 +184,9 @@ class HomeScreen:
         return None
 
     def is_night(self):
-        if datetime.now().hour > 19 or datetime.now().hour < 8:
+        # if datetime.now().hour > 19 or datetime.now().hour < 8:
+        #     return True
+        if datetime.now().second < 30:
             return True
         return False
 

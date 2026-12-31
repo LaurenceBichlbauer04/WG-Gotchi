@@ -10,7 +10,7 @@ SCALE = 2
 # Gotchi
 SPRITE_SCALE = 2
 PET_POSITION = (240, 164)
-SLEEP_TIME = 600000
+SLEEP_TIME = 5000
 
 # Dateipfade
 BASE_DIR = Path(__file__).resolve().parent
