@@ -54,7 +54,7 @@ class PetController:
         if health == "dead":
             self.animation_manager.default_animation = "dead"
             self.animation_manager.default_blink_animation = None
-            self.animation_manager.play("dead", True)
+            self.animation_manager.play("dying", True)
             return
 
 
@@ -62,7 +62,7 @@ class PetController:
         self.animation_manager.default_blink_animation = ("blink_"+health)
 
         if (self.animation_manager.current_animation == ("idle_"+old_health) 
-            or self.animation_manager.current_animation == "dead"):
+            or self.animation_manager.current_animation in ("dying", "dead")):
 
             self.animation_manager.play("idle_"+health , True)
 

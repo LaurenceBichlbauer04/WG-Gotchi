@@ -70,6 +70,13 @@ class Game:
         self.animation_manager.add_animation("wake_up", loop=False, priority=8)
 
         # Death
+        self.animation_manager.add_animation(
+            "dying",
+            loop=False,
+            priority=10,
+            nextAnimation="dead"
+        )
+
         self.animation_manager.add_animation("dead", loop=True, priority=10)
 
     def load_tasks(self):
@@ -198,7 +205,10 @@ class Game:
         
                 if event.button == 1:
                     pos = self.display.touch_position(event.pos)
-        
+                    task = self.home_screen.get_touched_task(pos, self.task_manager.get_daily_task(),
+                                                      self.task_manager.get_tasks("weekly"))
+                    if  task is not None:
+                        self.complete_task(task)
                     if self.rect.collidepoint(pos):
                         self.pet_controller.on_pet()
 
@@ -212,19 +222,36 @@ class Game:
     def draw(self):
         # Draw background
         self.home_screen.draw_background()
+        self.home_screen.draw_night()
         self.home_screen.draw_clock()
         self.home_screen.draw_health(self.pet.health)
-        self.home_screen.draw_countdown(self.game_logic.get_day_time_left(), self.game_logic.get_week_time_left())
+        self.home_screen.draw_countdown(self.game_logic.get_day_time_left(),
+                                        self.game_logic.get_week_time_left())
+        self.home_screen.draw_window()
+        self.home_screen.draw_rug()
+        self.home_screen.draw_torge(52)
+        self.home_screen.draw_torge(428)
         # Draw pet
         image = self.animation_manager.get_frame()
         self.rect = image.get_rect(center=PET_POSITION)
         self.screen.blit(image, self.rect)
 
         # Draw Tasks
-        self.home_screen.draw_tasks(self.task_manager.get_daily_task(), self.task_manager.get_tasks("weekly"))
+        self.home_screen.draw_tasks(self.task_manager.get_daily_task(), 
+                                    self.task_manager.get_tasks("weekly"))
         
         # Update display
         self.display.update()
+
+
+    def complete_task(self, task):
+        if not self.game_logic.complete_task(task):
+            return
+        
+        self.animation_manager.play("celebrate")
+        self.save_file()
+        self.print_status()
+
 
     def run(self):
         while self.running:
@@ -236,6 +263,12 @@ class Game:
         self.save_file()
         pygame.quit()
 
+    
+
+
+
+
+# Start Game
 if __name__ == "__main__":
     game = Game()
     game.run()
